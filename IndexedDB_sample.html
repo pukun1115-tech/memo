@@ -2,8 +2,22 @@
 <!------------------------------------------------------------------------------------------------->
 <html lang="ja">
     <head>
-         <meta charset="UTF-8">
-         <title>Button Clicker</title>
+        <meta charset="UTF-8">
+        <title>Button Clicker</title>
+        <style>
+            * {
+                touch-action: manipulation;
+                user-select: none;
+                -webkit-user-select: none;
+                -webkit-touch-callout: none;
+            }
+
+            #click-button {
+                border-radius: 0;
+                width: 50vw;
+                height: 50vh;
+            }
+        </style>
     </head>
     <body>
         <h1>Button Clicker</h1>
