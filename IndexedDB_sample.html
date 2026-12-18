@@ -12,6 +12,21 @@
                 user-select: none;
                 -webkit-user-select: none;
                 -webkit-touch-callout: none;
+                font-family: sans-serif;
+            }
+
+            #title {
+                width: 80vw;
+                height: 20vw;
+                font-size: 8vw;
+                font-weight: bold;
+            }
+
+            #score {
+                width: 80vw;
+                height: 20vw;
+                font-size: 8vw;
+                font-weight: bold;
             }
 
             #click-button {
@@ -20,12 +35,11 @@
                 height: 40vw;
                 font-size: 16vw;
                 font-weight: bold;
-                font-family: sans-serif;
             }
         </style>
     </head>
     <body>
-        <h1>Button Clicker</h1>
+        <div id="title">Button Clicker</div>
         <div id="score">0</div>
         <button type="button" id="click-button">Click!</button>
         <div id="status">Loading IndexedDB</div>
