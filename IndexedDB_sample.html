@@ -19,7 +19,6 @@
                 width: 80vw;
                 height: 20vw;
                 font-size: 8vw;
-                font-weight: bold;
             }
 
             #score {
@@ -35,6 +34,12 @@
                 height: 40vw;
                 font-size: 16vw;
                 font-weight: bold;
+            }
+
+            #status {
+                width: 80vw;
+                height: 20vw;
+                font-size: 8vw;
             }
         </style>
     </head>
@@ -65,7 +70,7 @@
                         count = getReq.result.count;
                     }
                     scoreEl.textContent = count.toLocaleString();
-                    statusEl.textContent = "OK";
+                    statusEl.textContent = "Ready";
                 };
             }
 
