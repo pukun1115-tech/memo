@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!------------------------------------------------------------------------------------------------->
 <html lang="ja">
     <head>
          <meta charset="UTF-8">
@@ -11,13 +12,61 @@
         <div id="status">Loading IndexedDB</div>
     
         <script>
-            let Count = 0;
-            let DB;
-            let SaveTimer = null;
+            let count = 0;
+            let db;
+            let saveTimer = null;
 
-            const ScoreEl = document.getElementById("score");
-            const StatusEl = document.getElementById("status");
-            const ButtonEl = document.getElementById("click-button");
+            const scoreEl = document.getElementById("score");
+            const statusEl = document.getElementById("status");
+            const buttonEl = document.getElementById("click-button");
+        
+            const request = indexedDB.open("ButtonClickerDB", 1);
+
+            function loadScore() {
+                const tx = db.transaction("player", "readonly");
+                const store = tx.objectStore("player");
+                const getReq = store.get("main");
+
+                getReq.onsuccess = () => {
+                    if (getReq.result) {
+                        count = getReq.result.count;
+                    }
+                    scoreEl.textContent = count.toLocaleString();
+                    statusEl.textContent = "OK";
+                };
+            }
+
+            function scheduleSave() {
+                statusEl.textContent = "Not Saved";
+                clearTimeout(saveTimer);
+                saveTimer = setTimeout(() => {
+                    const tx = db.transaction("player", "readwrite");
+                    const store = tx.objectStore("player");
+
+                    store.put({ id: "main", count: count, lastSaved: new Date() });
+
+                    tx.oncomplete = () => {
+                        statusEl.textContent = `Saved (${new Date().toLocaleTimeString()})`;
+                    };
+                }, 500);
+            }
+
+            request.onsuccess = (e) => {
+                db = e.target.result;
+                loadScore();
+            };
+            
+            request.onupgradeneeded = (e) => {
+                const database = e.target.result;
+                database.createObjectStore("player", { keyPath: "id" });
+            };
+
+            buttonEl.addEventListener("pointerdown", () => {
+                if (!db) return;
+                count++;
+                scoreEl.textContent = count.toLocaleString();
+                scheduleSave();
+            });
         </script>
     </body>
 </html>
