@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ja">
+    <head>
+         <meta charset="UTF-8">
+         <title>Button Clicker</title>
+    </head>
+    <body>
+        <h1>Button Clicker</h1>
+        <div id="score">0</div>
+        <button type="button" id="click-button">Click!</button>
+        <div id="status">Loading IndexedDB</div>
+    
+        <script>
+            let Count = 0;
+            let DB;
+            let SaveTimer = null;
+
+            const ScoreEl = document.getElementById("score");
+            const StatusEl = document.getElementById("status");
+            const ButtonEl = document.getElementById("click-button");
+        </script>
+    </body>
+</html>
