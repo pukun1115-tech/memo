@@ -48,16 +48,17 @@
         <div id="score">0</div>
         <button type="button" id="click-button">Click!</button>
         <div id="status">Loading IndexedDB</div>
-    
+
         <script>
             let count = 0;
             let db;
             let saveTimer = null;
+            let activePointerId = null;
 
             const scoreEl = document.getElementById("score");
             const statusEl = document.getElementById("status");
             const buttonEl = document.getElementById("click-button");
-        
+
             const request = indexedDB.open("ButtonClickerDB", 1);
 
             function loadScore() {
@@ -93,18 +94,27 @@
                 db = e.target.result;
                 loadScore();
             };
-            
+
             request.onupgradeneeded = (e) => {
                 const database = e.target.result;
                 database.createObjectStore("player", { keyPath: "id" });
             };
 
-            buttonEl.addEventListener("pointerdown", () => {
+            buttonEl.addEventListener("pointerdown", (e) => {
+                if (activePointerId !== null || !e.isPrimary) return;
                 if (!db) return;
                 count++;
                 scoreEl.textContent = count.toLocaleString();
                 scheduleSave();
             });
+
+            const releasePointer = (e) => {
+                if (e.pointerId === activePointerId) {
+                    activePointerId = null;
+                }
+            };
+            buttonEl.addEventListener("pointerup", releasePointer);
+            buttonEl.addEventListener("pointercalcel", releasePointer);
         </script>
     </body>
 </html>
