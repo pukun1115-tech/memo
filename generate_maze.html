@@ -55,7 +55,7 @@
             }
 
             function generateMaze(width, height) {
-                const grid = Array.from({ length: height }, Array(width).fill(1));
+                const grid = Array.from({ length: height }, () => Array(width).fill(1));
 
                 function step(x, y) {
                     grid[y][x] = 0;
