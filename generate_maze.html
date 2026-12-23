@@ -5,14 +5,15 @@
         <title>generate maze</title>
         <style>
             #canvas {
-                width: 400px;
-                height: 400px;
+                width: 800px;
+                height: 800px;
                 display: block;
             }
 
             button {
-                width: 100px;
-                height: 50px;
+                width: 400px;
+                height: 90px;
+                font-size: 30px;
             }
         </style>
     </head>
@@ -40,8 +41,8 @@
             const heightInputEl = document.getElementById("height");
             const heightOutputEl = document.getElementById("height-value");
             const regenerateMazeBtnEl = document.getElementById("regenerate-maze");
-            canvasEl.width = 400;
-            canvasEl.height = 400;
+            canvasEl.width = 800;
+            canvasEl.height = 800;
             const ctx = canvasEl.getContext("2d");
 
             let width = Number(widthInputEl.value);
