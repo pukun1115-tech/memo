@@ -6,15 +6,92 @@
     </head>
     <body>
         <canvas id="canvas">Your browser doesn't support HTML canvas element.</canvas>
+
+        <label for="width">width</label>
+        <input type="range" id="width" min="5" max="80" step="1" value="20">
+        <output id="width-value" for="width">20</output>
+
+        <label for="height">height</label>
+        <input type="range" id="height" min="5" max="80" step="1" value="20">
+        <output id="height-value" for="height">20</output>
+
         <script>
-            const canvas = document.getElementById("canvas");
-            canvas.width = 400;
-            canvas.height = 400;
-            const ctx = canvas.getContext("2d");
+            const canvasEl = document.getElementById("canvas");
+            const widthInputEl = document.getElementById("width");
+            const widthOutputEl = document.getElementById("width-value");
+            const heightInputEl = document.getElementById("height");
+            const heightOutputEl = document.getElementById("height-value");
+            canvasEl.width = 400;
+            canvasEl.height = 400;
+            const ctx = canvasEl.getContext("2d");
+
+            let width = Number(widthInputEl.value);
+            let height = Number(heightInputEl.value);
+            widthInputEl.addEventListener("input", () => {
+                width = Number(widthInputEl.value);
+                widthOutputEl.textContent = width;
+                drawMaze(width, height);
+            });
+            heightInputEl.addEventListener("input", () => {
+                height = Number(heightInputEl.value);
+                heightOutputEl.textContent = height;
+                drawMaze(width, height);
+            });
+
+            const dirs = [
+                [0, -2],
+                [0, 2],
+                [-2, 0],
+                [2, 0]
+            ];
+
+            function shuffle(arr) {
+                const copy = structuredClone(arr);
+                for (let i = copy.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [copy[i], copy[j]] = [copy[j], copy[i]];
+                }
+                return copy;
+            }
 
             function generateMaze(width, height) {
-                //
+                const grid = Array.from({ length: height }, Array(width).fill(1));
+
+                function step(x, y) {
+                    grid[y][x] = 0;
+                    for (const [dx, dy] of shuffle(dirs)) {
+                        const nx = x + dx;
+                        const ny = y + dy;
+                        if (nx > 0 && nx < width - 1 && ny > 0 && ny < height - 1 && grid[ny][nx] === 1) {
+                            grid[y + dy / 2][x + dx / 2] = 0;
+                            step(nx, ny);
+                        }
+                    }
+                }
+
+                step(1, 1);
+                return grid;
             }
+
+            function drawMaze(width, height) {
+                ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
+
+                const grid = generateMaze(width, height);
+                const tileSize = Math.min(canvasEl.width / width, canvasEl.height / height);
+
+                for (let y = 0; y < height; y++) {
+                    for (let x = 0; x < width; x++) {
+                        if (grid[y][x] === 1) {
+                            ctx.fillStyle = "#000000";
+                        } else {
+                            ctx.fillStyle = "#ffffff";
+                        }
+                        ctx.fillRect(x * tileSize, y * tileSize, tileSize, tileSize);
+                    }
+                }
+            }
+
+            drawMaze(width, height);
         </script>
     </body>
 </html>
