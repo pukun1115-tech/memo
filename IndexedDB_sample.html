@@ -17,19 +17,19 @@
 
             #title {
                 width: 80vw;
-                height: 20vw;
+                height: 12vw;
                 font-size: 8vw;
             }
 
-            #score {
+            #score > * {
                 width: 80vw;
-                height: 20vw;
+                height: 12vw;
                 font-size: 8vw;
                 font-weight: bold;
             }
 
             #click-button {
-                border-radius: 0;
+                border-radius: 4vw;
                 width: 80vw;
                 height: 40vw;
                 font-size: 16vw;
@@ -38,29 +38,45 @@
 
             #status {
                 width: 80vw;
-                height: 20vw;
+                height: 12vw;
+                font-size: 8vw;
+            }
+
+            #reset-button {
+                border-radius: 4vw;
+                width: 40vw;
+                height: 12vw;
                 font-size: 8vw;
             }
         </style>
     </head>
     <body>
         <div id="title">Button Clicker</div>
-        <div id="score">0</div>
+        <div id="score">
+            <div>Score</div>
+            <div id="score-value">0</div>
+        </div>
         <button type="button" id="click-button">Click!</button>
         <div id="status">Loading IndexedDB</div>
+        <button type="button" id="reset-button">Reset</button>
 
         <script type="module">
-            let count = 0;
+            let score = 0;
             let db;
             let saveTimer = null;
             let activePointerId = null;
 
-            const scoreEl = document.getElementById("score");
+            const scoreEl = document.getElementById("score-value");
             const statusEl = document.getElementById("status");
-            const buttonEl = document.getElementById("click-button");
+            const clickButtonEl = document.getElementById("click-button");
+            const resetButtonEl = document.getElementById("reset-button");
 
             const request = indexedDB.open("ButtonClickerDB", 1);
 
+            function setScore(s) {
+                scoreEl.textContent = s.toLocaleString();
+            }
+            
             function loadScore() {
                 const tx = db.transaction("player", "readonly");
                 const store = tx.objectStore("player");
@@ -68,9 +84,9 @@
 
                 getReq.onsuccess = () => {
                     if (getReq.result) {
-                        count = getReq.result.count;
+                        score = getReq.result.score;
                     }
-                    scoreEl.textContent = count.toLocaleString();
+                    setScore(score);
                     statusEl.textContent = "Ready";
                 };
             }
@@ -82,12 +98,28 @@
                     const tx = db.transaction("player", "readwrite");
                     const store = tx.objectStore("player");
 
-                    store.put({ id: "main", count: count, lastSaved: new Date() });
+                    store.put({ id: "main", score: score, lastSaved: new Date() });
 
                     tx.oncomplete = () => {
                         statusEl.textContent = `Saved (${new Date().toLocaleTimeString()})`;
                     };
                 }, 500);
+            }
+
+            function resetScore() {
+                if (!confirm("Are you sure you want to reset the score?")) return;
+
+                clearTimeout(saveTimer);
+
+                const tx = db.transaction("player", "readwrite");
+                const store = tx.objectStore("player");
+                store.delete("main");
+
+                tx.oncomplete = () => {
+                    score = 0;
+                    setScore(score);
+                    statusEl.textContent = "Reset";
+                };
             }
 
             request.onsuccess = (e) => {
@@ -100,13 +132,13 @@
                 database.createObjectStore("player", { keyPath: "id" });
             };
 
-            buttonEl.addEventListener("pointerdown", (e) => {
+            clickButtonEl.addEventListener("pointerdown", (e) => {
                 if (activePointerId !== null || !e.isPrimary) return;
                 if (!db) return;
 
                 activePointerId = e.pointerId;
-                count++;
-                scoreEl.textContent = count.toLocaleString();
+                score++;
+                setScore(score);
                 scheduleSave();
             });
 
@@ -117,6 +149,8 @@
             };
             window.addEventListener("pointerup", releasePointer);
             window.addEventListener("pointercancel", releasePointer);
+
+            resetButtonEl.addEventListener("click", resetScore);
         </script>
     </body>
 </html>
