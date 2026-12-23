@@ -2,18 +2,36 @@
 <html lang="ja">
     <head>
         <meta charset="UTF-8">
-        <title></title>
+        <title>generate maze</title>
+        <style>
+            #canvas {
+                width: 400px;
+                height: 400px;
+                display: block;
+            }
+
+            button {
+                width: 100px;
+                height: 50px;
+            }
+        </style>
     </head>
     <body>
         <canvas id="canvas">Your browser doesn't support HTML canvas element.</canvas>
 
-        <label for="width">width</label>
-        <input type="range" id="width" min="5" max="80" step="1" value="20">
-        <output id="width-value" for="width">20</output>
+        <div>
+            <label for="width">width</label>
+            <input type="range" id="width" min="5" max="80" step="1" value="20">
+            <output id="width-value" for="width">20</output>
+        </div>
 
-        <label for="height">height</label>
-        <input type="range" id="height" min="5" max="80" step="1" value="20">
-        <output id="height-value" for="height">20</output>
+        <div>
+            <label for="height">height</label>
+            <input type="range" id="height" min="5" max="80" step="1" value="20">
+            <output id="height-value" for="height">20</output>
+        </div>
+
+        <button type="button" id="regenerate-maze">regenerate maze</button>
 
         <script>
             const canvasEl = document.getElementById("canvas");
@@ -21,6 +39,7 @@
             const widthOutputEl = document.getElementById("width-value");
             const heightInputEl = document.getElementById("height");
             const heightOutputEl = document.getElementById("height-value");
+            const regenerateMazeBtnEl = document.getElementById("regenerate-maze");
             canvasEl.width = 400;
             canvasEl.height = 400;
             const ctx = canvasEl.getContext("2d");
@@ -35,6 +54,10 @@
             heightInputEl.addEventListener("input", () => {
                 height = Number(heightInputEl.value);
                 heightOutputEl.textContent = height;
+                drawMaze(width, height);
+            });
+
+            regenerateMazeBtnEl.addEventListener("click", () => {
                 drawMaze(width, height);
             });
 
